@@ -19,7 +19,6 @@ All 23 skills live in a single repository (**Single Source of Truth**) and symli
 ## The 0 → 1 Delivery Pipeline
 
 ```text
-0. /erdemuslu-doc <topic>  ─► (Optional) 360° code trace & Mermaid diagram
 1. /erdemuslu-frame <idea> ─► Lock gaps & UX states     → .ai/decisions.md
 2. /erdemuslu-spec         ─► File map & atomic tasks   → .ai/spec.md
    (Optional: /clear to reset context window)

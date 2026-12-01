@@ -37,7 +37,6 @@
       "title": "0 → 1 Feature Pipeline",
       "description": "Structured, context-hygienic flow from codebase understanding to verified PR using git-ignored .ai/ state files.",
       "steps": [
-        "erdemuslu-doc",
         "erdemuslu-frame",
         "erdemuslu-spec",
         "erdemuslu-implement",
