@@ -2,7 +2,7 @@
 
 A production-tested, cross-platform **AI Engineering Architecture** and skill catalog for **Claude Code**, **Cursor**, **OpenAI Codex**, **Google Antigravity**, and **Cline**.
 
-All 22 skills live in a single repository (**Single Source of Truth**) and symlink cleanly into every AI coding tool on your machine. Every skill uses **progressive disclosure**, **ephemeral `.ai/` state files**, and **language-adaptive responses** (English by default; automatically matches your prompt or conversation language — e.g. Turkish, German, Spanish).
+All 23 skills live in a single repository (**Single Source of Truth**) and symlink cleanly into every AI coding tool on your machine. Every skill uses **progressive disclosure**, **ephemeral `.ai/` state files**, and **language-adaptive responses** (English by default; automatically matches your prompt or conversation language — e.g. Turkish, German, Spanish).
 
 ---
 
@@ -19,14 +19,15 @@ All 22 skills live in a single repository (**Single Source of Truth**) and symli
 ## The 0 → 1 Delivery Pipeline
 
 ```text
-0. /erdemuslu-doc <feature>    ─► (Optional) 360° trace + Mermaid diagram of existing code
-1. /erdemuslu-frame <idea>     ─► Interrogate gaps & UX states       → .ai/decisions.md
-2. /erdemuslu-spec             ─► File map, types & atomic tasks     → .ai/spec.md
+0. /erdemuslu-doc <topic>  ─► (Optional) 360° code trace & Mermaid diagram
+1. /erdemuslu-frame <idea> ─► Lock gaps & UX states     → .ai/decisions.md
+2. /erdemuslu-spec         ─► File map & atomic tasks   → .ai/spec.md
    (Optional: /clear to reset context window)
-3. /erdemuslu-implement        ─► Execute tasks + typecheck/lint     ([ ] → [x])
-4. /erdemuslu-review           ─► 7-lens strict review               → Approve / Request changes
-5. /erdemuslu-side-effects     ─► Verify every consumer in repo      → 🟢 / 🟡 / 🔴
-6. /erdemuslu-pr               ─► Visual PR summary + Merge Danger   → Copy or open PR
+3. /erdemuslu-implement    ─► Execute tasks + typecheck ([ ] → [x])
+4. /erdemuslu-review       ─► 7-lens strict review      → Approve / Changes
+5. /erdemuslu-side-effects ─► Verify all repo consumers → 🟢 / 🟡 / 🔴
+6. /erdemuslu-commit       ─► Branch + atomic commits   → Approved local git
+7. /erdemuslu-pr           ─► Visual PR + Merge Danger  → Copy or open PR
 ```
 
 Want the entire pipeline delivered hands-off inside an isolated git worktree? Run **`/erdemuslu-autopilot <issue | ticket | prompt>`** — it runs every step autonomously, starts a local dev server, and stops **once** with a test guide and all open questions before committing or opening a PR.
@@ -88,7 +89,7 @@ Register it in `~/.claude/settings.json`:
 
 ---
 
-## Skill Catalog (22 Skills)
+## Skill Catalog (23 Skills)
 
 Skills marked **Manual** set `disable-model-invocation: true` so they only run when explicitly invoked. Machine-readable metadata for all skills and pipelines is maintained in [`catalog.json`](catalog.json).
 
@@ -123,6 +124,7 @@ Skills marked **Manual** set `disable-model-invocation: true` so they only run w
 ### Git & Delivery Automation
 | Skill | Mode | Answers the Question |
 | :--- | :---: | :--- |
+| [`erdemuslu-commit`](skills/erdemuslu-commit/SKILL.md) | Manual | *"Create a branch if on base and commit active changes as clean atomic Conventional Commits."* |
 | [`erdemuslu-pr`](skills/erdemuslu-pr/SKILL.md) | Auto | *"Draft a concise PR body with visual summary, Before/After evidence, and Merge Danger."* |
 | [`erdemuslu-smart-rebase`](skills/erdemuslu-smart-rebase/SKILL.md) | Manual | *"Rebase safely with a dated backup branch, autostash, semantic conflict resolution, and no auto-push."* |
 | [`erdemuslu-root-cause`](skills/erdemuslu-root-cause/SKILL.md) | Auto | *"Hunt regressions git-history-first (blame, pickaxe, bisect) and propose a surgical fix or revert."* |

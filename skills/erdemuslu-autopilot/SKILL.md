@@ -38,7 +38,7 @@ Never stop mid-pipeline to ask. When a phase encounters ambiguity, pick the **re
 ## Loading the Pipeline Skills
 Read each sibling skill's `SKILL.md` directly from this skill's parent directory (`<this-skill-dir>/../erdemuslu-<name>/SKILL.md`) — some are user-invoked only and unreachable through the Skill tool. Follow each one in **autopilot mode**: keep its files and checks, skip its interactive stops and "next step" prompts, and route its questions into `OPEN_QUESTIONS`.
 
-Pipeline: `erdemuslu-root-cause` (bug) · `erdemuslu-frame` · `erdemuslu-spec` · `erdemuslu-implement` · `erdemuslu-review` · `erdemuslu-side-effects` · conditional `erdemuslu-frontend-audit` / `erdemuslu-security-audit` · `erdemuslu-qa-flow` · `erdemuslu-pr`.
+Pipeline: `erdemuslu-root-cause` (bug) · `erdemuslu-frame` · `erdemuslu-spec` · `erdemuslu-implement` · `erdemuslu-review` · `erdemuslu-side-effects` · conditional `erdemuslu-frontend-audit` / `erdemuslu-security-audit` · `erdemuslu-qa-flow` · `erdemuslu-commit` · `erdemuslu-pr`.
 
 ---
 
@@ -111,7 +111,7 @@ Follow `erdemuslu-implement` in `all` mode: every task `[x]`, typecheck + lint c
    - **bug:** re-run the Phase 2 repro check — it must pass now.
 
 ### Phase 7: Branch & Dev Server
-1. Determine `$BRANCH_NAME` matching the repository's existing branch convention (inspect `git branch -r --sort=-committerdate | head -n 10`), defaulting to `<type>/<task-id>-<short-slug>` (bug → `fix/…`, feature → `feat/…`). Run `git switch -c "$BRANCH_NAME"` and update the `Branch:` field in `.ai/spec.md` and `.ai/decisions.md`.
+1. Follow `erdemuslu-commit` (autopilot mode, Step 3) to pick `$BRANCH_NAME` matching the repository's convention (defaulting to `fix/<task-id>-<short-slug>` or `feat/<task-id>-<short-slug>`). Run `git switch -c "$BRANCH_NAME"` and update the `Branch:` field in `.ai/spec.md` and `.ai/decisions.md`.
 2. Start the dev script in the background on `$DEV_PORT` (pass the port the way the script expects — `PORT=…` and/or `-- -p …`), and confirm from logs that it compiles and listens.
 
 ### Phase 8: 🛑 Final Summary & Test Guide — HARD STOP
@@ -160,7 +160,7 @@ Build the verification guide using `erdemuslu-qa-flow` principles (prerequisites
 
 ### Phase 9: Post-Approval — Commit, Push, PR
 Only after explicit approval (*"Approved"*, *"Open PR"*, *"LGTM"*, …):
-1. **Commit:** Match the repository's recent commit convention (`git log --oneline -n 10`), defaulting to Conventional Commits (`<type>(<scope>): <concise summary>`). Review `git status --porcelain`, stage **intended files by path** (never `.env*`, `.ai/`, debug, or temp files), and run `git commit -m "<COMMIT_MESSAGE>"`.
+1. **Commit:** Follow `erdemuslu-commit` in autopilot mode (hygiene check, Conventional Commits matching recent `git log`, stage intended files by path — never `.env*`, `.ai/`, debug, or temp files).
 2. **Push:** `git push -u origin "$BRANCH_NAME"`. If a safety hook blocks it (e.g., `block-dangerous-git.sh`), give the developer the exact command and continue after they confirm.
 3. **PR:** Build title and body via `erdemuslu-pr` with explicit `base: $TARGET_BRANCH`, create with `gh pr create --base "$TARGET_BRANCH" --title "..." --body-file <file>`, and capture the PR URL.
 4. **Wrap-up:** Share PR URL, branch, and commit hash. Offer to stop the dev server. Offer `git worktree remove "$WORKTREE_DIR"` **only in `WS_MODE=create`** — leave a reused worktree intact for its host tool.

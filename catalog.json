@@ -43,6 +43,7 @@
         "erdemuslu-implement",
         "erdemuslu-review",
         "erdemuslu-side-effects",
+        "erdemuslu-commit",
         "erdemuslu-pr"
       ]
     },
@@ -61,6 +62,7 @@
         "erdemuslu-frontend-audit",
         "erdemuslu-security-audit",
         "erdemuslu-qa-flow",
+        "erdemuslu-commit",
         "erdemuslu-pr"
       ]
     },
@@ -280,6 +282,17 @@
       "path": "skills/erdemuslu-prototype/SKILL.md",
       "hasReferences": false,
       "tags": ["prototyping", "ui", "state-machine"]
+    },
+    {
+      "id": "erdemuslu-commit",
+      "title": "Branch & Atomic Commit Specialist",
+      "category": "git",
+      "invocation": "manual",
+      "question": "How do I create a clean branch and atomic Conventional Commits without accidentally staging sensitive files?",
+      "summary": "Creates a branch when on base, groups changes into clean single or split Conventional Commits, guards against .ai/.env files, waits for approval, and never auto-pushes.",
+      "path": "skills/erdemuslu-commit/SKILL.md",
+      "hasReferences": false,
+      "tags": ["git", "commits", "branching"]
     },
     {
       "id": "erdemuslu-pr",
