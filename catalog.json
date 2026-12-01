@@ -1,0 +1,351 @@
+{
+  "schemaVersion": "1.0",
+  "name": "ai-workflow",
+  "repo": "erdemuslu/ai-workflow",
+  "homepage": "https://erdemuslu.com",
+  "license": "MIT",
+  "supportedTools": [
+    {
+      "name": "Claude Code",
+      "directory": "~/.claude/skills/",
+      "trigger": "/erdemuslu-<skill>"
+    },
+    {
+      "name": "Cursor",
+      "directory": "~/.cursor/skills/",
+      "trigger": "/erdemuslu-<skill>"
+    },
+    {
+      "name": "OpenAI Codex",
+      "directory": "~/.codex/skills/",
+      "trigger": "/erdemuslu-<skill>"
+    },
+    {
+      "name": "Google Antigravity",
+      "directory": "~/.gemini/config/skills/",
+      "trigger": "$erdemuslu-<skill>"
+    },
+    {
+      "name": "Cline",
+      "directory": "~/.agents/skills/ & ~/.cline/skills/",
+      "trigger": "/erdemuslu-<skill>"
+    }
+  ],
+  "pipelines": [
+    {
+      "id": "feature-0-to-1",
+      "title": "0 → 1 Feature Pipeline",
+      "description": "Structured, context-hygienic flow from codebase understanding to verified PR using git-ignored .ai/ state files.",
+      "steps": [
+        "erdemuslu-doc",
+        "erdemuslu-frame",
+        "erdemuslu-spec",
+        "erdemuslu-implement",
+        "erdemuslu-review",
+        "erdemuslu-side-effects",
+        "erdemuslu-pr"
+      ]
+    },
+    {
+      "id": "isolated-autopilot",
+      "title": "Isolated Worktree Autopilot",
+      "description": "Hands-off issue-to-PR pipeline inside a dedicated git worktree that pauses exactly once for live review before committing.",
+      "entrySkill": "erdemuslu-autopilot",
+      "orchestrates": [
+        "erdemuslu-root-cause",
+        "erdemuslu-frame",
+        "erdemuslu-spec",
+        "erdemuslu-implement",
+        "erdemuslu-review",
+        "erdemuslu-side-effects",
+        "erdemuslu-frontend-audit",
+        "erdemuslu-security-audit",
+        "erdemuslu-qa-flow",
+        "erdemuslu-pr"
+      ]
+    },
+    {
+      "id": "pre-pr-360-gate",
+      "title": "360° Pre-PR Quality Gate",
+      "description": "Parallel or sequential 4-lens readiness check merged into one executive scorecard.",
+      "entrySkill": "erdemuslu-full-audit",
+      "orchestrates": [
+        "erdemuslu-review",
+        "erdemuslu-side-effects",
+        "erdemuslu-frontend-audit",
+        "erdemuslu-security-audit"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "pipeline",
+      "label": "0 → 1 Delivery Pipeline",
+      "description": "End-to-end planning, specification, execution, and handoff."
+    },
+    {
+      "id": "quality",
+      "label": "Quality, Security & Review Gates",
+      "description": "Evidence-backed code review, blast-radius guards, security, and QA flows."
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend Craft & Performance",
+      "description": "React/Next.js best practices, UI/UX art direction, prototyping, and freeze profiling."
+    },
+    {
+      "id": "git",
+      "label": "Git & Delivery Automation",
+      "description": "Safe rebasing, PR risk analysis, regression hunting, and task breakdown."
+    },
+    {
+      "id": "discovery",
+      "label": "Codebase Discovery & Research",
+      "description": "360° system tracing and primary-source technical research."
+    }
+  ],
+  "skills": [
+    {
+      "id": "erdemuslu-autopilot",
+      "title": "Isolated Task Autopilot",
+      "category": "pipeline",
+      "invocation": "manual",
+      "question": "Can you deliver this bug or feature end to end in an isolated worktree and stop once for me to test?",
+      "summary": "Classifies bug vs feature, creates or reuses a git worktree, runs frame → spec → implement → review → side-effects → audits, boots a dev server, and stops once before commit/push/PR.",
+      "path": "skills/erdemuslu-autopilot/SKILL.md",
+      "hasReferences": false,
+      "tags": ["orchestrator", "worktree", "end-to-end"]
+    },
+    {
+      "id": "erdemuslu-frame",
+      "title": "Codebase-Aware Problem Framer",
+      "category": "pipeline",
+      "invocation": "auto",
+      "question": "What product, contract, and UX decisions should we lock before writing code?",
+      "summary": "Inspects the codebase silently, surfaces gaps and edge cases with A/B recommended options, and records locked decisions in .ai/decisions.md.",
+      "path": "skills/erdemuslu-frame/SKILL.md",
+      "hasReferences": false,
+      "tags": ["planning", "architecture", "decisions"]
+    },
+    {
+      "id": "erdemuslu-spec",
+      "title": "Technical Spec & Atomic Task Architect",
+      "category": "pipeline",
+      "invocation": "auto",
+      "question": "What exact files, types, UX states, and ordered tasks will we build?",
+      "summary": "Turns locked decisions into an execution-ready .ai/spec.md blueprint with real file paths, TypeScript contracts, UX guarantees, and 2–6 atomic tasks.",
+      "path": "skills/erdemuslu-spec/SKILL.md",
+      "hasReferences": false,
+      "tags": ["spec", "tasks", "typescript"]
+    },
+    {
+      "id": "erdemuslu-implement",
+      "title": "Spec-Driven Production Builder",
+      "category": "pipeline",
+      "invocation": "manual",
+      "question": "How do we execute .ai/spec.md cleanly with zero scope creep?",
+      "summary": "Builds pending tasks in .ai/spec.md (all, step, or single task) with strict scope discipline, pre-baked UX/a11y rules, and a typecheck + lint gate.",
+      "path": "skills/erdemuslu-implement/SKILL.md",
+      "hasReferences": false,
+      "tags": ["implementation", "spec-driven", "typecheck"]
+    },
+    {
+      "id": "erdemuslu-walkthrough",
+      "title": "Post-Implementation Walkthrough",
+      "category": "pipeline",
+      "invocation": "auto",
+      "question": "What was built, in what logical order, and why was each choice made?",
+      "summary": "Eliminates agent code blindness by walking through the active diff in reading order with recorded vs inferred rationales and watchpoints.",
+      "path": "skills/erdemuslu-walkthrough/SKILL.md",
+      "hasReferences": false,
+      "tags": ["handoff", "read-only", "explain"]
+    },
+    {
+      "id": "erdemuslu-full-audit",
+      "title": "360° Full Audit Orchestrator",
+      "category": "quality",
+      "invocation": "manual",
+      "question": "Is this branch ready to open a PR across correctness, side effects, UX, and security?",
+      "summary": "Dispatches review, side-effects, frontend-audit, and security-audit on one unified scope and merges findings into a Ready / Needs Attention / Blocked scorecard.",
+      "path": "skills/erdemuslu-full-audit/SKILL.md",
+      "hasReferences": false,
+      "tags": ["orchestrator", "pre-pr", "scorecard"]
+    },
+    {
+      "id": "erdemuslu-review",
+      "title": "Strict Code Reviewer",
+      "category": "quality",
+      "invocation": "auto",
+      "question": "Should this diff be approved or sent back for changes?",
+      "summary": "Applies 7 strict lenses (spec compliance, runtime bugs, contracts, type escapes, security, architecture, perf) with a mandatory proof gate before Approve / Request changes.",
+      "path": "skills/erdemuslu-review/SKILL.md",
+      "hasReferences": false,
+      "tags": ["review", "correctness", "verification"]
+    },
+    {
+      "id": "erdemuslu-side-effects",
+      "title": "Side-Effect & Blast-Radius Guard",
+      "category": "quality",
+      "invocation": "auto",
+      "question": "Could this change silently break another consumer or flow in the repo?",
+      "summary": "Extracts every changed shared surface (exports, props, styles, keys, routes, configs, deps), checks every repo consumer, and runs existing repo-wide checks.",
+      "path": "skills/erdemuslu-side-effects/SKILL.md",
+      "hasReferences": false,
+      "tags": ["regression", "blast-radius", "safety"]
+    },
+    {
+      "id": "erdemuslu-security-audit",
+      "title": "OWASP Security Auditor",
+      "category": "quality",
+      "invocation": "auto",
+      "question": "Are there secret leaks, injection paths, auth/IDOR gaps, or data exposure risks?",
+      "summary": "Traces tainted inputs across the active diff (or full repo on request) for secrets, XSS/injection, authz gaps, validation holes, PII exposure, and risky dependencies.",
+      "path": "skills/erdemuslu-security-audit/SKILL.md",
+      "hasReferences": false,
+      "tags": ["security", "owasp", "audit"]
+    },
+    {
+      "id": "erdemuslu-pr-reviewer",
+      "title": "GitHub PR Deep Reviewer",
+      "category": "quality",
+      "invocation": "auto",
+      "question": "What verified inline comments should I leave on this GitHub PR?",
+      "summary": "Read-only deep review from a GitHub PR URL via gh CLI: reads full head files and callers, filters false positives, and outputs ready-to-paste inline comments.",
+      "path": "skills/erdemuslu-pr-reviewer/SKILL.md",
+      "hasReferences": false,
+      "tags": ["github", "read-only", "pr-review"]
+    },
+    {
+      "id": "erdemuslu-qa-flow",
+      "title": "QA User-Flow & Test Plan Generator",
+      "category": "quality",
+      "invocation": "auto",
+      "question": "How should QA test these changes step by step?",
+      "summary": "Maps architectural and UI diffs into user journeys with affected routes, role prerequisites, sample data, click-by-click steps, expected outcomes, and edge cases.",
+      "path": "skills/erdemuslu-qa-flow/SKILL.md",
+      "hasReferences": false,
+      "tags": ["qa", "testing", "user-flows"]
+    },
+    {
+      "id": "erdemuslu-frontend-audit",
+      "title": "Frontend UX & a11y Auditor",
+      "category": "frontend",
+      "invocation": "auto",
+      "question": "Does this UI diff pass WCAG basics, responsive layout, UX states, SEO, and render hygiene?",
+      "summary": "Audits frontend changes for accessibility blockers, missing loading/error/empty/disabled states, responsive overflow, SEO/meta, re-renders, and bundle impact.",
+      "path": "skills/erdemuslu-frontend-audit/SKILL.md",
+      "hasReferences": false,
+      "tags": ["frontend", "a11y", "ux-states"]
+    },
+    {
+      "id": "erdemuslu-ui-design",
+      "title": "UI/UX Design & Craft Director",
+      "category": "frontend",
+      "invocation": "auto",
+      "question": "How do I design, polish, critique, or extract a cohesive UI without generic AI clichés?",
+      "summary": "Progressive-disclosure design system for React/Next.js + Tailwind with 4 surface modes, 3 calibration dials, anti-slop guardrails, UX copywriting, and DESIGN.md extraction.",
+      "path": "skills/erdemuslu-ui-design/SKILL.md",
+      "hasReferences": true,
+      "tags": ["design", "tailwind", "ux-copy", "craft"]
+    },
+    {
+      "id": "erdemuslu-react-best-practices",
+      "title": "React & Next.js Best Practices",
+      "category": "frontend",
+      "invocation": "auto",
+      "question": "Does this React/Next.js code follow production performance and architecture standards?",
+      "summary": "Priority-ranked reference across 10 categories (waterfalls, bundle, RSC, TypeScript, TanStack Query, Zustand, re-renders, hydration, Tailwind, JS hot paths) loaded on demand.",
+      "path": "skills/erdemuslu-react-best-practices/SKILL.md",
+      "hasReferences": true,
+      "tags": ["react", "nextjs", "typescript", "reference"]
+    },
+    {
+      "id": "erdemuslu-perf-audit",
+      "title": "Browser Freeze & Performance Profiler",
+      "category": "frontend",
+      "invocation": "auto",
+      "question": "Why is this page or interaction freezing the browser or leaking memory?",
+      "summary": "Diagnoses synchronous main-thread blockers, re-render storms, layout thrashing, memory leaks, and bundle overhead with Before → After patches and live measurement plans.",
+      "path": "skills/erdemuslu-perf-audit/SKILL.md",
+      "hasReferences": false,
+      "tags": ["performance", "profiling", "memory"]
+    },
+    {
+      "id": "erdemuslu-prototype",
+      "title": "Throwaway UI & State Prototype Builder",
+      "category": "frontend",
+      "invocation": "auto",
+      "question": "How can we quickly compare UI directions or validate a state flow without Storybook?",
+      "summary": "Builds git-ignored toggleable A/B/C UI variations on a temporary route or a single-file HTML state machine sandbox with a live JSON state inspector.",
+      "path": "skills/erdemuslu-prototype/SKILL.md",
+      "hasReferences": false,
+      "tags": ["prototyping", "ui", "state-machine"]
+    },
+    {
+      "id": "erdemuslu-pr",
+      "title": "Smart PR Body & Risk Analyzer",
+      "category": "git",
+      "invocation": "auto",
+      "question": "How do I write a high-signal PR description with clear merge risk?",
+      "summary": "Generates a concise PR title and body featuring the smallest visual summary, before/after evidence, and Merge Danger (One-way/Two-way door + Blast Radius).",
+      "path": "skills/erdemuslu-pr/SKILL.md",
+      "hasReferences": false,
+      "tags": ["git", "pull-request", "risk"]
+    },
+    {
+      "id": "erdemuslu-smart-rebase",
+      "title": "Safe Git Rebase & Conflict Resolver",
+      "category": "git",
+      "invocation": "manual",
+      "question": "How do I rebase onto the base branch cleanly without losing work or auto-pushing?",
+      "summary": "Creates a dated backup branch, updates the base locally, rebases with --autostash, resolves conflicts semantically, verifies locally, and never auto-pushes.",
+      "path": "skills/erdemuslu-smart-rebase/SKILL.md",
+      "hasReferences": false,
+      "tags": ["git", "rebase", "safety"]
+    },
+    {
+      "id": "erdemuslu-root-cause",
+      "title": "Git Regression Hunter & Root Cause Debugger",
+      "category": "git",
+      "invocation": "auto",
+      "question": "Which commit or change broke this, and what is the safest fix?",
+      "summary": "Investigates errors git-history-first (working tree, branch log, blame, pickaxe, bisect) and delivers a surgical patch, safe revert, or from-scratch fix plan.",
+      "path": "skills/erdemuslu-root-cause/SKILL.md",
+      "hasReferences": false,
+      "tags": ["debugging", "git-bisect", "regression"]
+    },
+    {
+      "id": "erdemuslu-diff-tasks",
+      "title": "Reverse Code-to-Tasks Generator",
+      "category": "git",
+      "invocation": "auto",
+      "question": "How do I turn already-written branch changes into clean product-level tasks?",
+      "summary": "Translates active code diffs into prospective Jira/Linear/GitHub Tasks or Sub-Tasks in product language with zero code references; drafts only until confirmed.",
+      "path": "skills/erdemuslu-diff-tasks/SKILL.md",
+      "hasReferences": false,
+      "tags": ["product", "tasks", "diff"]
+    },
+    {
+      "id": "erdemuslu-doc",
+      "title": "Deep-Dive Feature Analyzer & Documenter",
+      "category": "discovery",
+      "invocation": "auto",
+      "question": "How does this feature or module really work end to end?",
+      "summary": "Performs a 360° upstream-to-downstream codebase trace with file:line anchors, Mermaid flow diagrams, hidden business rules, and interactive save-location selection.",
+      "path": "skills/erdemuslu-doc/SKILL.md",
+      "hasReferences": false,
+      "tags": ["documentation", "architecture", "mermaid"]
+    },
+    {
+      "id": "erdemuslu-research",
+      "title": "High-Trust Technical Researcher",
+      "category": "discovery",
+      "invocation": "auto",
+      "question": "How does this library or API actually behave in our exact installed version?",
+      "summary": "Answers technical questions from primary sources (local node_modules types/source, official docs, release notes, official issues) pinned to exact repo versions.",
+      "path": "skills/erdemuslu-research/SKILL.md",
+      "hasReferences": false,
+      "tags": ["research", "primary-sources", "dependencies"]
+    }
+  ]
+}
