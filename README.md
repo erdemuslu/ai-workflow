@@ -2,7 +2,7 @@
 
 A production-tested, cross-platform **AI Engineering Architecture** and skill catalog for **Claude Code**, **Cursor**, **OpenAI Codex**, **Google Antigravity**, and **Cline**.
 
-All 23 skills live in a single repository (**Single Source of Truth**) and symlink cleanly into every AI coding tool on your machine. Every skill uses **progressive disclosure**, **ephemeral `.ai/` state files**, and **language-adaptive responses** (English by default; automatically matches your prompt or conversation language — e.g. Turkish, German, Spanish).
+All 22 skills live in a single repository (**Single Source of Truth**) and symlink cleanly into every AI coding tool on your machine. Every skill uses **progressive disclosure**, **ephemeral `.ai/` state files**, and **language-adaptive responses** (English by default; automatically matches your prompt or conversation language — e.g. Turkish, German, Spanish).
 
 ---
 
@@ -88,7 +88,7 @@ Register it in `~/.claude/settings.json`:
 
 ---
 
-## Skill Catalog (23 Skills)
+## Skill Catalog (22 Skills)
 
 Skills marked **Manual** set `disable-model-invocation: true` so they only run when explicitly invoked. Machine-readable metadata for all skills and pipelines is maintained in [`catalog.json`](catalog.json).
 
@@ -127,7 +127,6 @@ Skills marked **Manual** set `disable-model-invocation: true` so they only run w
 | [`erdemuslu-pr`](skills/erdemuslu-pr/SKILL.md) | Auto | *"Draft a concise PR body with visual summary, Before/After evidence, and Merge Danger."* |
 | [`erdemuslu-smart-rebase`](skills/erdemuslu-smart-rebase/SKILL.md) | Manual | *"Rebase safely with a dated backup branch, autostash, semantic conflict resolution, and no auto-push."* |
 | [`erdemuslu-root-cause`](skills/erdemuslu-root-cause/SKILL.md) | Auto | *"Hunt regressions git-history-first (blame, pickaxe, bisect) and propose a surgical fix or revert."* |
-| [`erdemuslu-diff-tasks`](skills/erdemuslu-diff-tasks/SKILL.md) | Auto | *"Turn written branch diffs into prospective product-level Tasks/Sub-Tasks with zero code refs."* |
 
 ### Codebase Discovery & Research
 | Skill | Mode | Answers the Question |

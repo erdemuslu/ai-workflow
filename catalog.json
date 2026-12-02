@@ -327,17 +327,6 @@
       "tags": ["debugging", "git-bisect", "regression"]
     },
     {
-      "id": "erdemuslu-diff-tasks",
-      "title": "Reverse Code-to-Tasks Generator",
-      "category": "git",
-      "invocation": "auto",
-      "question": "How do I turn already-written branch changes into clean product-level tasks?",
-      "summary": "Translates active code diffs into prospective Jira/Linear/GitHub Tasks or Sub-Tasks in product language with zero code references; drafts only until confirmed.",
-      "path": "skills/erdemuslu-diff-tasks/SKILL.md",
-      "hasReferences": false,
-      "tags": ["product", "tasks", "diff"]
-    },
-    {
       "id": "erdemuslu-doc",
       "title": "Deep-Dive Feature Analyzer & Documenter",
       "category": "discovery",
