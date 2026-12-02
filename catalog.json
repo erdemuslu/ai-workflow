@@ -18,12 +18,12 @@
     {
       "name": "OpenAI Codex",
       "directory": "~/.codex/skills/",
-      "trigger": "/erdemuslu-<skill>"
+      "trigger": "$erdemuslu-<skill>"
     },
     {
       "name": "Google Antigravity",
       "directory": "~/.gemini/config/skills/",
-      "trigger": "$erdemuslu-<skill>"
+      "trigger": "/erdemuslu-<skill>"
     },
     {
       "name": "Cline",
