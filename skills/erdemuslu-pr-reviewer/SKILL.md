@@ -44,7 +44,7 @@ gh auth status >/dev/null 2>&1 || echo "gh CLI not authenticated"
 ### 2. Collect PR Context
 ```bash
 # Metadata: title, body, base/head, head sha, files, author, state
-gh pr view "$NUM" -R "$R" --json number,title,body,author,state,isDraft,baseRefName,headRefName,headRefOid,additions,deletions,files,labels
+gh pr view "$NUM" -R "$R" --json number,title,body,author,state,isDraft,baseRefName,baseRefOid,headRefName,headRefOid,additions,deletions,files,labels
 
 # Full unified diff
 gh pr diff "$NUM" -R "$R"
@@ -59,29 +59,29 @@ gh pr view "$NUM" -R "$R" --json reviews,comments
 # CI / checks (context only)
 gh pr checks "$NUM" -R "$R" 2>/dev/null
 ```
-- Read the PR body and any linked issue/ticket key (e.g., `PROJ-123` or `#42`) to understand **intent**. Review against intent, not just syntax.
+- Record `headRefOid` and `baseRefOid` from the initial metadata as `HEAD_SHA` and `BASE_SHA`. Re-read both immediately after collecting `gh pr diff` and again before publishing the report in chat. If either changes, recollect the diff and revalidate affected findings and inline anchors against the new snapshot. If the PR keeps changing and a stable snapshot cannot be verified, report that limitation and withhold paste-ready anchors.
+- Use the linked issue's acceptance criteria as the requirements source. If that source is unavailable, check explicit commitments in the PR body. When neither provides requirements, report that spec compliance could not be assessed and continue with the other lenses.
 - Skip generated/lock/vendored files for deep review (`package-lock.json`, `yarn.lock`, `*.min.*`, snapshots, generated types), but **do** check lockfiles for new dependencies and their `engines`/license/size implications.
 
 ### 3. Read Full Files at PR Head (not just hunks)
 Diff hunks hide context. For every changed source file, read the full content at `headRefOid`:
 
 ```bash
-HEAD_SHA=$(gh pr view "$NUM" -R "$R" --json headRefOid --jq .headRefOid)
-
-# Option A — remote, always works:
+# Option A — remote, pinned to the recorded head:
 gh api "repos/$R/contents/<path>?ref=$HEAD_SHA" -H "Accept: application/vnd.github.raw"
 
 # Option B — if cwd is a clone of the same repo (faster, enables grep across repo):
-git fetch origin "pull/$NUM/head:refs/pr-review/$NUM" -q
-git show "refs/pr-review/${NUM}:<path>"
-git grep -n "<symbol>" "refs/pr-review/${NUM}" -- <dir>
-# Base version for comparison:
-git show "origin/<baseRefName>:<path>"
+git fetch -q origin "+refs/pull/$NUM/head:refs/pr-review/$NUM"
+test "$(git rev-parse "refs/pr-review/$NUM")" = "$HEAD_SHA" || exit 1
+git show "${HEAD_SHA}:<path>"
+git grep -n "<symbol>" "$HEAD_SHA" -- <dir>
 ```
-- Also read **callers and consumers** of every changed exported function, hook, component prop, type, or API contract (`git grep` at the PR ref, or `gh search code` / contents API when no local clone exists).
-- Read project conventions if present: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ESLint config. Honor repo patterns over personal preference.
+- If the fetched ref differs from the recorded head, recollect the PR snapshot. Use the captured PR diff for the before/after comparison. For full pre-change file context, use the merge base of the recorded base and head SHAs.
+- Also read **callers and consumers** of every changed exported function, hook, component prop, type, or API contract (`git grep` at `HEAD_SHA`, or the contents API at `HEAD_SHA` when no local clone. Treat search results as leads until confirmed at that SHA).
+- Read project conventions if present: `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, ESLint config. Honor repo patterns over personal preference.
 
 ### 4. Deep Analysis Lenses (in priority order)
+0. 📋 **Spec compliance (when requirements are available):** missing, partial, or incorrect implementation and scope creep.
 1. 🔴 **Runtime correctness:** logic errors, null/undefined, off-by-one, edge cases (empty, falsy `0`/`''`, very long input, unicode), unhandled promises, race conditions, stale closures, effect cleanup, listener/timer leaks, render loops.
 2. 🔴 **Contract & regression:** changed function signatures/props/types and every caller; behavior that worked on base and changes on head; removed code paths still referenced.
 3. 🟠 **Security:** XSS (`dangerouslySetInnerHTML`, `innerHTML`, unsanitized HTML), secrets in client bundle, injection, authz gaps, unsafe URL handling.
@@ -94,8 +94,9 @@ Do NOT comment on formatting, whitespace, import order, or anything a linter/for
 ### 5. Verification Gate (mandatory — kill false positives)
 Before keeping any finding, prove it against the head code. Drop the finding if any check fails:
 - **Claim matches code?** Open the exact line (deps array, regex flags, imports across the PR ref) and verify.
-- **New in this PR?** Compare against `origin/<base>:<path>`. Pre-existing issues that were only *moved* are not this PR's defect (at most `[nit]` "out of scope").
+- **New in this PR?** Use the captured PR diff or the pinned merge-base version. Pre-existing issues that were only *moved* are not this PR's defect (at most `[nit]` "out of scope").
 - **Concrete trigger exists?** Write the exact input/state sequence causing failure; if you cannot, drop or downgrade to `[question]`.
+- **Source supports the claim?** Cite the issue acceptance criterion or the exact PR-body commitment for a spec finding. Cite the applicable repo document and rule for a documented violation. A maintainability judgment without a written rule needs a concrete consequence, such as two implementations that must stay in sync when a named behavior changes.
 - **Not already raised?** Skip duplicates of existing review comments, or reference them concisely.
 - **Fix is correct and minimal?** Must compile in this codebase, follow its conventions, and avoid introducing regressions.
 - **Consistent across sibling files?** If logic is duplicated across sibling files, check both and reference the sibling in the comment.
@@ -117,6 +118,7 @@ Print everything to chat. Do not write files unless asked.
 
 ### 1. Summary
 - **PR:** `#<num> <title>` — `<owner>/<repo>` · `<head>` → `<base>` · head `<short sha>`
+- **Spec:** <source and verified requirements> / could not be assessed
 - **Intent:** What the PR accomplishes (1–2 sentences from description + code).
 - **Files reviewed:** count + skipped files (lock/generated).
 - **Current review state:** existing reviews/comments and CI status.
@@ -131,6 +133,7 @@ Sort by severity (blocker first). For each finding, print the anchor on its own 
 ```markdown
 [major] Clear, concise title
 
+Basis (spec or documented rule findings): <acceptance criterion / PR body / document and rule>
 Trigger: Concrete input/state/step sequence producing the bug.
 Impact: User- or system-facing consequence.
 Fix: Concrete recommendation with snippet if helpful.

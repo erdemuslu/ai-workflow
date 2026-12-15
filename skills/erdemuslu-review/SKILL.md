@@ -17,34 +17,51 @@ Repo conventions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ESLint/TS config)
 ## Workflow
 
 ### 1. Scope
+Use the explicit comparison ref when supplied. For default scope, use the existing branch preference below. Run this preflight in one shell invocation.
+
 ```bash
-TARGET_BRANCH="<user-specified branch, or empty>"
-if [ -z "$TARGET_BRANCH" ]; then
-  for b in development develop main master; do
-    if git show-ref -q --verify "refs/remotes/origin/$b" || git show-ref -q --verify "refs/heads/$b"; then TARGET_BRANCH="$b"; break; fi
+TARGET_REF="<explicit branch, tag, or commit; empty if omitted>"
+if [ -z "$TARGET_REF" ]; then
+  for branch in development develop main master; do
+    if git show-ref -q --verify "refs/remotes/origin/$branch"; then
+      TARGET_REF="origin/$branch"
+      git fetch -q origin "$branch" || printf 'Using local tracking ref %s\n' "$TARGET_REF" >&2
+      break
+    fi
+    if git show-ref -q --verify "refs/heads/$branch"; then
+      TARGET_REF="$branch"
+      break
+    fi
   done
+  if [ -z "$TARGET_REF" ]; then
+    TARGET_REF=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD) || exit 1
+  fi
 fi
-[ -z "$TARGET_BRANCH" ] && TARGET_BRANCH="$(git symbolic-ref --short refs/remotes/origin/HEAD | sed 's#^origin/##')"
 
-git fetch -q origin "$TARGET_BRANCH" 2>/dev/null || true
-MERGE_BASE=$(git merge-base "origin/$TARGET_BRANCH" HEAD 2>/dev/null || git merge-base "$TARGET_BRANCH" HEAD)
-CURRENT_BRANCH="$(git branch --show-current 2>/dev/null || echo 'detached')"
+if ! TARGET_SHA=$(git rev-parse --verify --end-of-options "${TARGET_REF}^{commit}"); then
+  printf 'Invalid comparison ref: %s\n' "$TARGET_REF" >&2
+  exit 1
+fi
+REVIEW_HEAD=$(git rev-parse --verify HEAD) || exit 1
+MERGE_BASE=$(git merge-base "$TARGET_SHA" "$REVIEW_HEAD") || exit 1
+CURRENT_BRANCH=$(git branch --show-current)
+BRANCH_COMMITS_COUNT=$(git rev-list --count "${MERGE_BASE}..${REVIEW_HEAD}")
 UNCOMMITTED_COUNT=$(git status --porcelain | wc -l | tr -d ' ')
-BRANCH_COMMITS_COUNT=$(git rev-list --count "$MERGE_BASE"..HEAD)
-
-git diff "$MERGE_BASE"                      # branch commits + staged + unstaged
-git ls-files --others --exclude-standard    # untracked: read these files in full too
+git diff "$MERGE_BASE" --
+git ls-files --others --exclude-standard
 ```
-If `CURRENT_BRANCH == TARGET_BRANCH` and the working tree is clean, report that there is nothing to review.
+
+If both commands return no reviewable changes after applying the exclusions below, report the empty scope. Report the comparison ref and resolved merge base.
 
 ### 2. Read Before Judging
 - Read **every changed file in full** at its current state, not only the diff hunks; read untracked files (excluding `.ai/`).
 - For every changed or added exported function, hook, component prop, type, constant, and API call, open its **callers and consumers** (`git grep -n`). The question here is "does this change break what callers expect?"; the exhaustive blast-radius sweep lives in `erdemuslu-side-effects`.
-- Read `.ai/spec.md` / `.ai/decisions.md` if present **and** their `Branch:` matches `CURRENT_BRANCH`; a mismatched spec belongs to another feature → skip Lens 0 and note why.
+- Use the first applicable requirements source: a spec explicitly supplied by the user, a linked issue's acceptance criteria, then `.ai/spec.md` whose `Branch:` matches the current branch. Explicit requirements in the current request apply as well. If none are available, report that spec compliance could not be assessed and continue with the other lenses.
+- Read `.ai/decisions.md` as context when its `Branch:` matches the current branch. Check applicable repo conventions, including `CODING_STANDARDS.md` when present.
 
 ### 3. Lenses (apply each one to every hunk)
 
-0. 📋 **Spec compliance** *(when spec is present)* — each `[x]` task is actually implemented; every UX/edge-case contract exists in code; files changed outside the spec's file map are justified or flagged as scope creep.
+0. 📋 **Spec compliance** *(when requirements are available)* — verify each applicable requirement and report missing, partial, or incorrect implementation and scope creep.
 1. 🔴 **Runtime correctness** — null/undefined, falsy `0`/`''`/`NaN`, empty arrays/objects, off-by-one, boundary values; async: unhandled rejections, out-of-order responses overwriting newer state, missing abort/cleanup on unmount, stale closures, wrong/missing effect deps, render loops; double submit; the **error path** of every async call (what does the user see when it fails?).
 2. 🔴 **Contract & regression** — changed signature/props/return/response shape → every caller updated; removed code paths still referenced; default values changed; behavior on base vs head (`git show "$MERGE_BASE:<path>"`).
 3. 🟠 **Type safety** — every `any`, `as` cast, non-null `!`, `@ts-ignore` / `@ts-expect-error`, widened type, and unvalidated JSON/API/URL data requires visible justification; otherwise it is a finding.
@@ -57,6 +74,7 @@ Keep a candidate finding only if all hold; otherwise drop it (or downgrade to `[
 - **Claim matches code** — you opened the exact line (deps array, flags, import) and it says what you claim.
 - **Introduced by this change** — not present on `MERGE_BASE`; pre-existing issues go to `[nit]` "out of scope" at most.
 - **Concrete trigger** — the input/state/step sequence that produces the failure is written down.
+- **Source supports the claim** — for spec findings cite the acceptance criterion or `spec-path:line` alongside the code location. For documented standards cite the applicable file and rule. A maintainability judgment without a written rule needs a concrete consequence, such as a behavior change that would need to be made in two places.
 - **Fix is correct** — compiles in this codebase, follows its patterns, introduces nothing new.
 
 ### 5. Severity & Verdict
@@ -81,13 +99,14 @@ Keep a candidate finding only if all hold; otherwise drop it (or downgrade to `[
 
 - **Verdict:** ❌ Request changes / ⚠️ Approve with comments / ✅ Approve — <one-sentence rationale>
 - **Findings:** <n> blocker · <n> major · <n> minor · <n> nit · <n> question
-- **Scope:** `<CURRENT_BRANCH>` → `<TARGET_BRANCH>` · <X> commits + <Y> uncommitted files
-- **Spec:** <X/N tasks, compliance summary> / none / belongs to another branch (skipped)
+- **Scope:** `<CURRENT_BRANCH>` → `<TARGET_REF>` · merge base `<MERGE_BASE>` · <X> commits + <Y> uncommitted files
+- **Spec:** <source and verified requirements> / could not be assessed
 - **Reviewed Files:** ...
 
 ## Findings (by severity)
 
 ### [major] `path/to/file.tsx:42` — Short title
+- **Basis (spec or documented rule findings):** <acceptance criterion / spec-path:line / document and rule>
 - **Trigger:** Concrete input/state/step sequence that reproduces the bug.
 - **Impact:** User- or system-facing consequence.
 - **Fix:**
