@@ -178,7 +178,7 @@
       "category": "quality",
       "invocation": "auto",
       "question": "Should this diff be approved or sent back for changes?",
-      "summary": "Applies 7 strict lenses (spec compliance, runtime bugs, contracts, type escapes, security, architecture, perf) with a mandatory proof gate before Approve / Request changes.",
+      "summary": "Applies 7 strict lenses (spec compliance, runtime bugs, contracts, type escapes, security, architecture, perf) honoring base REVIEW.md, with pattern sweep, a mandatory proof gate, and a 5-nit cap before Approve / Request changes.",
       "path": "skills/erdemuslu-review/SKILL.md",
       "hasReferences": false,
       "tags": ["review", "correctness", "verification"]
@@ -226,6 +226,28 @@
       "path": "skills/erdemuslu-qa-flow/SKILL.md",
       "hasReferences": false,
       "tags": ["qa", "testing", "user-flows"]
+    },
+    {
+      "id": "erdemuslu-harness-setup",
+      "title": "Agent Harness & Repo Setup Auditor",
+      "category": "quality",
+      "invocation": "manual",
+      "question": "Is this repo set up safely for long-running, autonomous AI agent sessions?",
+      "summary": "Audits 10 harness layers (CLAUDE.md, permissions.deny, sandbox, scripts/check.sh, Stop hook, verify skill, REVIEW.md, CODEOWNERS, CI, cloud threads) and applies approved repo setup on a new branch.",
+      "path": "skills/erdemuslu-harness-setup/SKILL.md",
+      "hasReferences": false,
+      "tags": ["harness", "safety", "hooks", "setup"]
+    },
+    {
+      "id": "erdemuslu-retro-rules",
+      "title": "Recurring PR Bug → Guardrail Generator",
+      "category": "quality",
+      "invocation": "manual",
+      "question": "Which bugs kept slipping through recent PRs, and what test, lint, or REVIEW.md rule prevents them?",
+      "summary": "Scans review comments and reverts across the last 50 merged PRs via gh CLI (read-only) to turn issues recurring in 2+ PRs into concrete tests, lint rules, or single-line REVIEW.md rules.",
+      "path": "skills/erdemuslu-retro-rules/SKILL.md",
+      "hasReferences": false,
+      "tags": ["github", "read-only", "guardrails", "retrospective"]
     },
     {
       "id": "erdemuslu-frontend-audit",

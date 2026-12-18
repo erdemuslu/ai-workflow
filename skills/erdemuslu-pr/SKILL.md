@@ -74,15 +74,17 @@ Provide a ready-to-copy **PR Title** and **PR Body**:
 ## Evidence
 
 - **Before:** <Previous behavior / missing state / failing check>
-- **After:** <New behavior / UX states covered / typecheck & lint pass>
+- **After:** <New behavior / UX states covered / typecheck, lint, or `scripts/check.sh` pass>
+- **Decisions:** <Key choices or autopilot `(auto)` assumptions from `.ai/decisions.md` if applicable, otherwise omit>
 - **Spec:** <.ai/spec.md task completion summary if applicable, otherwise omit>
 
 ## Merge Danger
 
 **Door:** <One-way | Two-way>
 **Blast Radius:** <Isolated | Module | Cross-Cutting | App-Wide>
+**Rollback:** <Exact revert/rollback step, e.g. `git revert <sha>` or flag off>
 
-<1-2 sentence explanation of potential merge risk or rollback path>
+<1-2 sentence explanation of potential merge risk>
 ```
 ~~~
 

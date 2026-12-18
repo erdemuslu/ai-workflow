@@ -33,7 +33,7 @@ Quality is enforced **during coding** through:
 ### 2. Strict Implementation Guardrails (Must Follow While Coding)
 
 #### 🚫 A. Scope & File Discipline (No Bloat)
-- **No Tests or Storybook by Default:** Do **not** create `*.test.ts`, `*.spec.tsx`, or `*.stories.tsx` files unless explicitly requested.
+- **No Tests or Storybook by Default:** To avoid maintenance overhead during fast product iteration, do **not** create `*.test.ts`, `*.spec.tsx`, or `*.stories.tsx` files unless explicitly requested or specified as a bug repro/acceptance check. Never weaken or delete existing tests to make them pass.
 - **Zero Scope Creep:** Touch only files listed in `.ai/spec.md`'s file map; no unrequested "bonus" features or drive-by refactors.
 - **Zero Side Effects:** Before changing any shared export (function, component prop, type, CSS class, storage/query key), run `git grep` to find every consumer and preserve behavior for them — or update every consumer in the same task when a behavior change is intended. Do not add dependencies or touch lockfiles, configs, or env files unless the spec requires it.
 - **Match Existing Patterns:** Preserve the repo's import aliases (`@/...`), directory structure, shared UI primitives, and naming conventions.
@@ -53,11 +53,11 @@ For each task being executed:
    - Flip `- [ ] Task X` to `- [x] Task X`.
    - Update the top header progress counter (e.g., `🟢 Completed (4 / 4 Tasks)` or `🟡 In Progress (2 / 4 Tasks)`).
 
-### 4. Automated Self-Verification Gate (Typecheck & Lint)
+### 4. Automated Self-Verification Gate (Typecheck, Lint & Repo Checks)
 Before reporting completion:
-1. Inspect `package.json` scripts (`typecheck`, `check-types`, `tsc`, `lint`).
-2. Run a fast, non-destructive verification check (e.g., `npx tsc --noEmit` or the project's typecheck/lint script).
-3. If your changes introduced any TypeScript or lint errors, **fix them immediately** and re-verify until clean.
+1. If `scripts/check.sh` exists and is safe to run locally, or if `.claude/skills/verify/SKILL.md` defines the project verification steps, follow it first.
+2. Otherwise inspect `package.json` scripts (`typecheck`, `check-types`, `tsc`, `lint`) and run a fast, non-destructive verification check (e.g., `npx tsc --noEmit` and the project's lint script).
+3. If your changes introduced any error, **fix it immediately** and re-verify until clean.
 
 ---
 

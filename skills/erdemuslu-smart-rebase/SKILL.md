@@ -15,7 +15,7 @@ Strictly adhere to these core rules:
 1. **Safety First (Automatic Backup):** Always create a dated backup branch (`<current-branch>-backup-YYYYMMDD`) before touching git history.
 2. **Local Sync:** Ensure the base branch is pulled/updated locally from remote before rebasing.
 3. **Semantic Conflict Resolution:** Never blindly discard either side (`ours` or `theirs`). Intelligently combine upstream improvements and feature code.
-4. **Strictly NO Auto-Push:** NEVER execute `git push` or `git push --force`. Pushing is strictly reserved for the user after manual verification.
+4. **No Auto-Push:** Do not execute `git push` or `git push --force` — pushing rewritten history cannot be undone for teammates and stays with the user after manual verification (pair with `hooks/block-dangerous-git.sh` or `permissions.ask` for deterministic enforcement).
 5. **Transparent Reporting:** Summarize the created backup branch, conflicted files, and exact reasoning for how each conflict was resolved.
 
 ---
@@ -126,7 +126,7 @@ git rebase --autostash "$BASE_BRANCH"
 
 ### 7. Verification & NO-PUSH Policy
 1. **Local Verification:** Run available fast checks from `package.json` (typecheck, lint, fast tests).
-2. **Strict NO-PUSH Policy:** NEVER run `git push`, `git push --force`, or `git push --force-with-lease`.
+2. **No-Push Policy:** Leave `git push`, `git push --force`, and `git push --force-with-lease` to the user after they review the rebased history (enforced deterministically when `hooks/block-dangerous-git.sh` is active).
 
 ---
 

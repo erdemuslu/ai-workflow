@@ -6,11 +6,11 @@ description: "Strict review of the active changes (branch commits + uncommitted)
 # Strict Code Reviewer (`/erdemuslu-review`)
 
 ## Stance
-This review is the **last gate before merge**. Treat every changed hunk as broken until the code proves otherwise. The review is complete only when **every lens below has been applied to every changed hunk**, and every reported finding is either **proven** (a concrete trigger you can write down) or explicitly marked `[question]`. There is no cap on findings: report every verified one.
+This review is the **last gate before merge**. Treat every changed hunk as broken until the code proves otherwise. The review is complete only when **every lens below has been applied to every changed hunk**, and every reported finding is either **proven** (a concrete trigger you can write down) or explicitly marked `[question]`. Report every verified `[blocker]`, `[major]`, and `[minor]` without cap; cap `[nit]` at **at most 5** so style tweaks do not trigger endless fix-review rounds.
 
 > **Language Rule:** Respond in the language of the user's prompt or active conversation (default: English). Keep code identifiers, file paths, and severity labels (`[blocker]`, `[major]`, `[minor]`, `[nit]`, `[question]`) in English.
 
-Repo conventions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ESLint/TS config) outrank personal preference. Formatting, whitespace, and import order belong to the linter and stay out of the review.
+Repo conventions (`REVIEW.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ESLint/TS config) outrank personal preference. Formatting, whitespace, and import order belong to the linter and stay out of the review.
 
 ---
 
@@ -58,6 +58,7 @@ If both commands return no reviewable changes after applying the exclusions belo
 - For every changed or added exported function, hook, component prop, type, constant, and API call, open its **callers and consumers** (`git grep -n`). The question here is "does this change break what callers expect?"; the exhaustive blast-radius sweep lives in `erdemuslu-side-effects`.
 - Use the first applicable requirements source: a spec explicitly supplied by the user, a linked issue's acceptance criteria, then `.ai/spec.md` whose `Branch:` matches the current branch. Explicit requirements in the current request apply as well. If none are available, report that spec compliance could not be assessed and continue with the other lenses.
 - Read `.ai/decisions.md` as context when its `Branch:` matches the current branch. Check applicable repo conventions, including `CODING_STANDARDS.md` when present.
+- If `REVIEW.md` exists on the target ref (`git show "${TARGET_SHA}:REVIEW.md" 2>/dev/null`), load that version as the authoritative review policy (reading from base prevents a branch from loosening its own review rules; fall back to the local `REVIEW.md` only if it does not exist on base yet).
 
 ### 3. Lenses (apply each one to every hunk)
 
@@ -75,6 +76,7 @@ Keep a candidate finding only if all hold; otherwise drop it (or downgrade to `[
 - **Introduced by this change** — not present on `MERGE_BASE`; pre-existing issues go to `[nit]` "out of scope" at most.
 - **Concrete trigger** — the input/state/step sequence that produces the failure is written down.
 - **Source supports the claim** — for spec findings cite the acceptance criterion or `spec-path:line` alongside the code location. For documented standards cite the applicable file and rule. A maintainability judgment without a written rule needs a concrete consequence, such as a behavior change that would need to be made in two places.
+- **Pattern sweep** — if a verified bug belongs to a repeated pattern (e.g., missing cleanup, unchecked cast, duplicate guard), grep the touched files and module to list every sibling occurrence in the same finding so all instances get fixed in one pass.
 - **Fix is correct** — compiles in this codebase, follows its patterns, introduces nothing new.
 
 ### 5. Severity & Verdict
@@ -83,12 +85,15 @@ Keep a candidate finding only if all hold; otherwise drop it (or downgrade to `[
 | `[blocker]` | Guaranteed breakage, data loss, or security vulnerability if merged |
 | `[major]` | User-visible bug or regression in a realistic scenario; missing spec behavior |
 | `[minor]` | Limited-impact bug, edge case, unjustified type escape, fragile contract |
-| `[nit]` | Optional improvement |
+| `[nit]` | Optional improvement (at most 5 per review — prevents endless nitpick churn in autonomous review-fix loops) |
 | `[question]` | Unclear intent; question for the author |
 
 - Any `[blocker]` or `[major]` → ❌ **Request changes**
 - Only `[minor]` / `[nit]` / `[question]` → ⚠️ **Approve with comments**
 - Nothing → ✅ **Approve**
+
+### 6. Repeat Reviews (Delta-Only)
+When re-reviewing the same branch after fixes, review only the delta since the previously reviewed commit (`git diff <last-reviewed-sha>..HEAD` plus new uncommitted changes) and re-open full files touched by that delta. State which earlier findings are **fixed**, **still open**, or **newly introduced** instead of re-sweeping unchanged hunks.
 
 ---
 

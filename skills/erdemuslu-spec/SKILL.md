@@ -11,7 +11,7 @@ Transform product decisions and codebase reality into a single, execution-ready 
 2. **The Atomic Implementation Tasks (`/to-tickets`):** Small, sequential, dependency-ordered coding tasks (`[ ] Task 1` ... `[ ] Task N`) that an AI agent can execute cleanly in `/erdemuslu-implement` without context overload or hallucination.
 
 > **Language Rule:** Respond and write `.ai/spec.md` in the language of the user's prompt or active conversation (default: English). Keep code identifiers and file paths in English.
-> **Scope Rule:** Unless explicitly requested, do **not** add Unit/E2E Test or Storybook (`*.stories.tsx`) tasks. Use TypeScript type safety (`tsc --noEmit`), linter compliance, and UX state completeness as done criteria.
+> **Scope Rule:** To avoid maintenance overhead during fast iteration, do **not** add Unit/E2E Test or Storybook (`*.stories.tsx`) tasks unless explicitly requested (or needed for a bug repro / high-risk migration acceptance check). Use TypeScript type safety (`tsc --noEmit`), linter compliance, repo `scripts/check.sh` / `.claude/skills/verify/SKILL.md` (when present), and UX state completeness as done criteria.
 
 ---
 
@@ -125,7 +125,7 @@ After writing `.ai/spec.md`, present a concise executive summary in chat:
 ---
 ✅ **Specification and task plan saved to `.ai/spec.md`.**
 
-💡 **Tip (Context Hygiene):** You can run **`/clear`** now to start implementation in a fresh context window — all state is safely persisted in `.ai/spec.md`.
+💡 **Tip:** All state is safely persisted in `.ai/spec.md`, so you can continue directly — or optionally run **`/clear`** if the planning thread ran very long.
 
 👉 **To start building:**
 - Build all tasks sequentially: **`/erdemuslu-implement`**

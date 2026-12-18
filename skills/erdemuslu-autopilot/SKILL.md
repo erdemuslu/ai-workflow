@@ -81,7 +81,7 @@ Pipeline: `erdemuslu-root-cause` (bug) · `erdemuslu-frame` · `erdemuslu-spec` 
    [ -d "$WORKTREE_DIR" ] || git worktree add --detach "$WORKTREE_DIR" "origin/$TARGET_BRANCH"
    ```
 5. **Hydrate:** copy missing `.env*` from `$MAIN_ROOT` (`cp -n`); install dependencies with the lockfile's package manager when `node_modules` is missing using a frozen/CI install (e.g., `npm ci`, `pnpm install --frozen-lockfile`) so the lockfile never changes.
-6. **Dev command & port:** use the prompt's values if given; otherwise pick the most specific `dev*` script in `package.json` and a free port (`lsof -i :3000-3010`). Record both in the summary.
+6. **Dev command & port:** use the prompt's values if given, then repo `CLAUDE.md` / `.claude/skills/verify/SKILL.md`; otherwise pick the most specific `dev*` script in `package.json` and a free port (`lsof -i :3000-3010`). Record both in the summary.
 
 From here on, every command runs inside `$WORKTREE_DIR`.
 
@@ -103,12 +103,13 @@ Follow `erdemuslu-spec` (autopilot mode) → `.ai/spec.md` inside `$WORKTREE_DIR
 Follow `erdemuslu-implement` in `all` mode: every task `[x]`, typecheck + lint clean.
 
 ### Phase 6: Quality Loop
-1. **Review:** follow `erdemuslu-review`. Fix every `[blocker]`, `[major]`, and valid `[minor]`; re-run review. Repeat until the verdict is ✅ or ⚠️ (max 3 rounds; anything remaining goes to `OPEN_QUESTIONS` with the reason). Route `[question]` items to `OPEN_QUESTIONS`.
-2. **Side effects:** follow `erdemuslu-side-effects`. Fix every 🔴 and re-run until none remain; put ⚠️ items into the test guide as regression checks.
-3. **Conditional audits** — run when the changeset matches and fix 🔴 findings:
+1. **Fresh-context review (separated from implementation):** when sub-agents are available (Claude Code / Antigravity), dispatch `erdemuslu-review` in a **fresh sub-agent** (the implementing session should not judge its own work; pass `TARGET_BRANCH`, `MERGE_BASE`, and the spec path). Verify reported findings against the actual code before editing; the main session acts as the **fixer**. Fix every verified `[blocker]`, `[major]`, and valid `[minor]` (do not chase `[nit]` items across rounds), then re-run review on the **delta only**. Repeat until the verdict is ✅ or ⚠️ (max 3 rounds; anything remaining goes to `OPEN_QUESTIONS` with the reason). Route `[question]` items to `OPEN_QUESTIONS`.
+2. **Side effects:** run `erdemuslu-side-effects` (prefer a fresh sub-agent when available). Fix every 🔴 and re-run until none remain; put ⚠️ items into the test guide as regression checks.
+3. **Conditional audits & repo verification harness** — run when applicable and fix 🔴 findings:
    - UI files (`.tsx/.jsx/.css/...`) → `erdemuslu-frontend-audit`
    - auth, API handlers, user input, storage, tokens/PII → `erdemuslu-security-audit`
-   - **bug:** re-run the Phase 2 repro check — it must pass now.
+   - **Repo checks:** if `scripts/check.sh` or `.claude/skills/verify/SKILL.md` exists in the repo, run it and include its actual output in Phase 8.
+   - **Test/repro integrity:** if Phase 2 created a repro check or the task has acceptance tests, verify with `git diff` that Phase 5 did not weaken or bypass those checks, and re-run the bug repro check — it must pass now.
 
 ### Phase 7: Branch & Dev Server
 1. Follow `erdemuslu-commit` (autopilot mode, Step 3) to pick `$BRANCH_NAME` matching the repository's convention (defaulting to `fix/<task-id>-<short-slug>` or `feat/<task-id>-<short-slug>`). Run `git switch -c "$BRANCH_NAME"` and update the `Branch:` field in `.ai/spec.md` and `.ai/decisions.md`.

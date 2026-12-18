@@ -2,7 +2,7 @@
 
 A production-tested, cross-platform **AI Engineering Architecture** and skill catalog for **Claude Code**, **Cursor**, **OpenAI Codex**, **Google Antigravity**, and **Cline**.
 
-All 22 skills live in a single repository (**Single Source of Truth**) and symlink cleanly into every AI coding tool on your machine. Every skill uses **progressive disclosure**, **ephemeral `.ai/` state files**, and **language-adaptive responses** (English by default; automatically matches your prompt or conversation language — e.g. Turkish, German, Spanish).
+All 24 skills live in a single repository (**Single Source of Truth**) and symlink cleanly into every AI coding tool on your machine. Every skill uses **progressive disclosure**, **ephemeral `.ai/` state files**, and **language-adaptive responses** (English by default; automatically matches your prompt or conversation language — e.g. Turkish, German, Spanish).
 
 ---
 
@@ -39,7 +39,7 @@ Want the entire pipeline delivered hands-off inside an isolated git worktree? Ru
 ```bash
 git clone https://github.com/erdemuslu/ai-workflow.git ~/ai-workflow
 cd ~/ai-workflow
-chmod +x install.sh uninstall.sh hooks/block-dangerous-git.sh
+chmod +x install.sh uninstall.sh hooks/block-dangerous-git.sh hooks/on-stop.sh
 ./install.sh
 ```
 
@@ -63,11 +63,13 @@ chmod +x install.sh uninstall.sh hooks/block-dangerous-git.sh
 
 ---
 
-## Optional Git Safety Hook (Claude Code)
+## Optional Safety Hooks & Claude Code Templates
 
-[`hooks/block-dangerous-git.sh`](hooks/block-dangerous-git.sh) is a Claude Code `PreToolUse` hook that blocks `git push`, `reset --hard`, `clean -f`, `branch -D`, `checkout .`, and `restore .` (including invocations with global options like `git -C <dir> push`).
+- [`hooks/block-dangerous-git.sh`](hooks/block-dangerous-git.sh) (`PreToolUse` / Bash): deterministically blocks `git push`, `reset --hard`, `clean -f`, `branch -D`, `checkout .`, `checkout -- <path>`, `restore` (except `--staged`/`-S` only), `stash drop/clear`, `--no-verify`, `gh pr merge`, and `gh api .../merge` (including invocations with global options like `git -C <dir> push`).
+- [`hooks/on-stop.sh`](hooks/on-stop.sh) (`Stop` hook template): runs `scripts/check.sh` in cloud sessions (`CLAUDE_CODE_REMOTE=true`), exits `2` with failure stderr to send the agent back, and stops cleanly after 3 retries.
+- [`templates/`](templates/): ready-to-copy [`repo-claude-settings.json`](templates/repo-claude-settings.json) (`permissions.deny` + `Stop` hook), [`user-claude-settings.json`](templates/user-claude-settings.json) (`autoMode` + strict `sandbox` + `PreToolUse` hook), and [`REVIEW.md`](templates/REVIEW.md).
 
-Register it in `~/.claude/settings.json`:
+Register the git safety hook in `~/.claude/settings.json`:
 ```json
 {
   "hooks": {
@@ -88,7 +90,7 @@ Register it in `~/.claude/settings.json`:
 
 ---
 
-## Skill Catalog (22 Skills)
+## Skill Catalog (24 Skills)
 
 Skills marked **Manual** set `disable-model-invocation: true` so they only run when explicitly invoked. Machine-readable metadata for all skills and pipelines is maintained in [`catalog.json`](catalog.json).
 
@@ -105,11 +107,13 @@ Skills marked **Manual** set `disable-model-invocation: true` so they only run w
 | Skill | Mode | Answers the Question |
 | :--- | :---: | :--- |
 | [`erdemuslu-full-audit`](skills/erdemuslu-full-audit/SKILL.md) | Manual | *"Run review, side-effects, frontend, and security audits into one Ready/Blocked scorecard."* |
-| [`erdemuslu-review`](skills/erdemuslu-review/SKILL.md) | Auto | *"Strict 7-lens review against base branch and `.ai/spec.md` with concrete triggers."* |
+| [`erdemuslu-review`](skills/erdemuslu-review/SKILL.md) | Auto | *"Strict 7-lens review against base branch, base `REVIEW.md`, and `.ai/spec.md` with concrete triggers and 5-nit cap."* |
 | [`erdemuslu-side-effects`](skills/erdemuslu-side-effects/SKILL.md) | Auto | *"Find every repo consumer of changed shared surfaces and prove nothing else broke."* |
 | [`erdemuslu-security-audit`](skills/erdemuslu-security-audit/SKILL.md) | Auto | *"OWASP security audit of the diff (or full repo): secrets, XSS/injection, auth/IDOR, PII."* |
 | [`erdemuslu-pr-reviewer`](skills/erdemuslu-pr-reviewer/SKILL.md) | Auto | *"Read-only deep review of a GitHub PR URL into copy-paste inline comments."* |
 | [`erdemuslu-qa-flow`](skills/erdemuslu-qa-flow/SKILL.md) | Auto | *"Turn branch changes into step-by-step QA user flows, prerequisites, and edge cases."* |
+| [`erdemuslu-harness-setup`](skills/erdemuslu-harness-setup/SKILL.md) | Manual | *"Audit 10 harness layers (`CLAUDE.md`, deny rules, sandbox, `check.sh`, Stop hook, `verify`, `REVIEW.md`, CI) and set up approved gaps."* |
+| [`erdemuslu-retro-rules`](skills/erdemuslu-retro-rules/SKILL.md) | Manual | *"Scan the last 50 merged PRs and reverts to turn recurring bugs (2+ PRs) into tests, lint rules, or `REVIEW.md` lines."* |
 
 ### Frontend Craft & Performance
 | Skill | Mode | Answers the Question |

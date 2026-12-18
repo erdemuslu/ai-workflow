@@ -14,7 +14,7 @@ Turn uncommitted working-tree changes into clean, reviewable **branch + atomic c
 ---
 
 ## Core Rules
-1. **No Auto-Push (Strict):** NEVER run `git push`. Pushing is always the user's explicit step (or handled after approval in `erdemuslu-autopilot`).
+1. **No Auto-Push:** Do not run `git push` — pushing to a remote affects teammates and stays an explicit user step (or runs after approval in `erdemuslu-autopilot`; pair with `hooks/block-dangerous-git.sh` or `permissions.ask` for deterministic enforcement).
 2. **Never Stage Sensitive or Agent Artifacts:** Never stage `.env*`, `.ai/`, private keys/certificates (`*.pem`, `*.key`), `*.bak`, OS junk (`.DS_Store`), or temporary prototype files. Always stage **explicit file paths** — never blind `git add -A` or `git add .`.
 3. **Preview Before Committing:** Always show the proposed branch name (if creating one), commit grouping, file list per commit, and exact commit message(s), and wait for approval before running `git commit`.
 4. **Atomic Grouping:** Keep a single cohesive change as one commit; split genuinely independent concerns (e.g., refactor vs feature vs docs) into clean, logical commits. Never split artificially by file type when changes belong to one behavior.

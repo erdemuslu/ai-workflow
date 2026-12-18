@@ -36,7 +36,7 @@ Do **not** summarize from a single file. Trace the entire execution graph:
   - Inspect every `if/else`, early return, fallback value, retry logic, debounce/throttle, and error boundary to surface non-obvious business logic (e.g., *"Coupon discount is clamped to zero if it exceeds the cart subtotal `[src/utils/cart.ts:84]`"*).
 
 ### 3. Generate the Deep-Dive Documentation
-Synthesize the findings using the structured template below. Every technical claim MUST include exact `[file_path:line_number]` references.
+Synthesize the findings using the structured template below. Include exact `[file_path:line_number]` references for every technical claim so readers can verify behavior directly in code.
 
 ```markdown
 # 🔬 Deep-Dive Analysis & Documentation: <Feature / Module Name>

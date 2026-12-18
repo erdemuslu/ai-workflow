@@ -17,10 +17,10 @@ Produce **deep, verified, ready-to-paste** review comments for a GitHub pull req
 ---
 
 ## Hard Rules (Read-Only Contract)
-- **NEVER** run any command that writes to GitHub: `gh pr review`, `gh pr comment`, `gh pr merge`, `gh pr edit`, `gh pr close`, `gh api -X POST/PATCH/PUT/DELETE`, or any `gh api` call with `-f`/`-F`/`--input` body fields.
-- **NEVER** modify the local repository: no `git checkout`, `git switch`, `git reset`, `git stash`, `git commit`, `git push`, or `gh pr checkout`. Read file contents via `gh api` or `git show <sha>:<path>` instead.
+- Do not run any command that writes to GitHub (`gh pr review`, `gh pr comment`, `gh pr merge`, `gh pr edit`, `gh pr close`, `gh api -X POST/PATCH/PUT/DELETE`, or `gh api` with `-f`/`-F`/`--input` body fields), because posting comments directly removes the author's chance to edit tone and prioritize findings.
+- Do not modify the local repository (`git checkout`, `git switch`, `git reset`, `git stash`, `git commit`, `git push`, `gh pr checkout`), because reviewing another PR should not disturb the user's active working tree. Read file contents via `gh api` or `git show <sha>:<path>` instead.
 - `git fetch` into a dedicated ref (`refs/pr-review/<N>`) is allowed only when the local clone is the PR's repository. It never touches the working tree.
-- If the user later asks to post comments, treat that as a separate explicit request.
+- If the user later asks to post comments, treat that as a separate explicit request. For deterministic enforcement in Claude Code, pair with `permissions.deny` / `hooks/block-dangerous-git.sh`.
 
 ---
 
@@ -78,7 +78,7 @@ git grep -n "<symbol>" "$HEAD_SHA" -- <dir>
 ```
 - If the fetched ref differs from the recorded head, recollect the PR snapshot. Use the captured PR diff for the before/after comparison. For full pre-change file context, use the merge base of the recorded base and head SHAs.
 - Also read **callers and consumers** of every changed exported function, hook, component prop, type, or API contract (`git grep` at `HEAD_SHA`, or the contents API at `HEAD_SHA` when no local clone. Treat search results as leads until confirmed at that SHA).
-- Read project conventions if present: `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, ESLint config. Honor repo patterns over personal preference.
+- Read project conventions if present: `REVIEW.md`, `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, ESLint config. Honor repo patterns over personal preference. Read `REVIEW.md` from `BASE_SHA` (`git show "${BASE_SHA}:REVIEW.md"` or `gh api "repos/$R/contents/REVIEW.md?ref=$BASE_SHA" -H "Accept: application/vnd.github.raw"`) so the PR cannot weaken its own review rules.
 
 ### 4. Deep Analysis Lenses (in priority order)
 0. 📋 **Spec compliance (when requirements are available):** missing, partial, or incorrect implementation and scope creep.
@@ -99,7 +99,7 @@ Before keeping any finding, prove it against the head code. Drop the finding if 
 - **Source supports the claim?** Cite the issue acceptance criterion or the exact PR-body commitment for a spec finding. Cite the applicable repo document and rule for a documented violation. A maintainability judgment without a written rule needs a concrete consequence, such as two implementations that must stay in sync when a named behavior changes.
 - **Not already raised?** Skip duplicates of existing review comments, or reference them concisely.
 - **Fix is correct and minimal?** Must compile in this codebase, follow its conventions, and avoid introducing regressions.
-- **Consistent across sibling files?** If logic is duplicated across sibling files, check both and reference the sibling in the comment.
+- **Pattern & sibling check:** If a verified bug is part of a repeated pattern or duplicated logic across sibling files, grep the PR ref and mention every affected location so all instances get fixed in one pass.
 
 ### 6. Severity
 | Label | Meaning |
@@ -107,7 +107,7 @@ Before keeping any finding, prove it against the head code. Drop the finding if 
 | `[blocker]` | Guaranteed breakage, data loss, or security vulnerability in production if merged |
 | `[major]` | User-visible bug or regression in a realistic scenario |
 | `[minor]` | Limited-impact bug, edge case, fragile contract, measurable performance regression |
-| `[nit]` | Optional improvement; non-blocking |
+| `[nit]` | Optional improvement; non-blocking (at most 5 per review — keeps noise low and avoids endless review rounds) |
 | `[question]` | Unclear intent; question for the author |
 
 ---
